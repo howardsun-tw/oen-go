@@ -34,6 +34,11 @@ type CheckoutRequest struct {
 	Note     string
 	// ExpectedPayoutDate is advisory and formatted yyyy/MM/dd in UTC+8.
 	ExpectedPayoutDate string
+	// InvoiceInfo asks Oen to issue a specific kind of invoice, such as a
+	// company invoice with the buyer's business tax ID. Leave it nil for the
+	// default cloud invoice. It takes effect only when the merchant has
+	// e-invoicing enabled.
+	InvoiceInfo *InvoiceInfo
 }
 
 // SubscriptionCheckoutRequest opens Oen's hosted page for a recurring payment
@@ -134,6 +139,7 @@ func (c *Client) CreateCheckout(ctx context.Context, req CheckoutRequest) (*Chec
 	if len(req.AllowedPaymentMethods) > 0 {
 		payload["allowedPaymentMethods"] = req.AllowedPaymentMethods
 	}
+	addInvoiceInfo(payload, req.InvoiceInfo)
 	return c.hostedPage(ctx, op, "/checkout", "/checkout/", payload, req.IdempotencyKey)
 }
 

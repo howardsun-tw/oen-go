@@ -151,7 +151,7 @@ func TestCheckoutOmitsOptionalFieldsItWasNotGiven(t *testing.T) {
 	})
 	noError(t, err)
 	body := bodyOf(t, server.LastRequest("/checkout"))
-	for _, field := range []string{"userName", "userEmail", "userId", "note", "customId", "allowedPaymentMethods", "expectedPayoutDate"} {
+	for _, field := range []string{"userName", "userEmail", "userId", "note", "customId", "allowedPaymentMethods", "expectedPayoutDate", "invoiceInfo"} {
 		_, present := body[field]
 		isFalse(t, present, field)
 	}
@@ -183,6 +183,26 @@ func TestCheckoutSendsEveryOptionalFieldItWasGiven(t *testing.T) {
 	jsonEqual(t, `"custom-1"`, string(body["customId"]))
 	jsonEqual(t, `"備註"`, string(body["note"]))
 	jsonEqual(t, `"2026/10/01"`, string(body["expectedPayoutDate"]))
+}
+
+// A company invoice (三聯式) carries the buyer's business tax ID; Oen issues a
+// cloud invoice when invoiceInfo is absent, so only a given one is sent.
+func TestCheckoutSendsInvoiceInformationWhenGiven(t *testing.T) {
+	server, client := newFake(t)
+	_, err := client.CreateCheckout(context.Background(), CheckoutRequest{
+		OrderID: "ORDER00001", Amount: 1000, Items: testItems(),
+		InvoiceInfo: &InvoiceInfo{
+			InvoiceType:     "company",
+			BuyerIdentifier: "12345678",
+			BuyerName:       "應援科技",
+			Email:           "invoice@oen.tw",
+		},
+	})
+	noError(t, err)
+	body := bodyOf(t, server.LastRequest("/checkout"))
+	jsonEqual(t,
+		`{"invoiceType":"company","buyerIdentifier":"12345678","buyerName":"應援科技","email":"invoice@oen.tw"}`,
+		string(body["invoiceInfo"]))
 }
 
 func TestScheduleCheckoutSendsItsOwnScheduleFields(t *testing.T) {

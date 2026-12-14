@@ -174,7 +174,8 @@ type Customer struct {
 	Email string // userEmail
 }
 
-// InvoiceInfo describes how Oen should issue the invoice for a token charge.
+// InvoiceInfo describes how Oen should issue the invoice for a token charge
+// or a one-time hosted checkout.
 type InvoiceInfo struct {
 	InvoiceType     string // cloud | company
 	CarrierType     string // 3J0002 | CQ0001 | ""

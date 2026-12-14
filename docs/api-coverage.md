@@ -69,8 +69,9 @@ Found in the same check and not changed:
 - The three hosted purchase pages now document `invoiceInfo`, `POST /checkout`
   also `strictPaymentMethods`, both token endpoints `userPhone`, and there is
   a change-card page endpoint
-  (`POST /subscriptions/:subscriptionHid/change-card-checkout`). None is
-  implemented; the request table below lists what the SDK sends, not every
+  (`POST /subscriptions/:subscriptionHid/change-card-checkout`). Of these,
+  only `invoiceInfo` on `POST /checkout` is implemented (`CreateCheckout`,
+  2026-12-14); the request table below lists what the SDK sends, not every
   field Oen accepts.
 
 ## Review fixes (2026-11-07)
@@ -304,7 +305,7 @@ own responses and sending an empty string is not the same as sending nothing.
 
 | Endpoint | Sent by the SDK | Not sent |
 | --- | --- | --- |
-| `POST /checkout` | `merchantId`, `amount`, `currency`, `orderId`, `successUrl`, `failureUrl`, `productDetails`, `userName`, `userEmail`, `userId`, `allowedPaymentMethods`, `use3d`, `customId`, `note`, `expectedPayoutDate` | — |
+| `POST /checkout` | `merchantId`, `amount`, `currency`, `orderId`, `successUrl`, `failureUrl`, `productDetails`, `userName`, `userEmail`, `userId`, `allowedPaymentMethods`, `use3d`, `customId`, `note`, `expectedPayoutDate`, `invoiceInfo` | — |
 | `POST /checkout-subscription` | as above minus `allowedPaymentMethods` and `expectedPayoutDate`, plus `numberOfPeriods` | — |
 | `POST /checkout-schedule` | as `/checkout-subscription`, plus `paymentInterval`, `startDate` | — |
 | `POST /checkout-token` | `merchantId`, `successUrl`, `failureUrl`, `customId`, `note` | — |
